@@ -1,3 +1,32 @@
-venv/
-__pycache__/
 
+# Python virtual environments
+venv/
+venv_ml/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Uploaded files and generated media
+uploads/
+media_cache/
+
+# Secrets
+.env
+.env.*
+
+# Editor settings
+.vscode/
+
+# Backup files
+*_backup.py
+*_backup.js
+*_backup.html
+
+# Temporary test images
+edge_test*.png
+vision_test.png
+
+# Temporary diagrams
+ucs_diagram*.png

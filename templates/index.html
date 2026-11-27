@@ -4,17 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My RAG — Intelligent Document AI</title>
+    <title>DocMind — Multimodal PDF Question Answering System</title>
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            font-family: "Times New Roman", Times, serif;
             background:
                 radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.10), transparent 30%),
                 radial-gradient(circle at 85% 90%, rgba(212, 175, 55, 0.06), transparent 30%),
@@ -27,7 +23,7 @@
 
         .navbar {
             width: 100%;
-            height: 75px;
+            height: 80px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             align-items: center;
@@ -40,39 +36,26 @@
             z-index: 100;
         }
 
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
+        .logo { display: flex; align-items: center; gap: 12px; }
 
         .logo-icon {
-            width: 38px;
-            height: 38px;
+            width: 42px;
+            height: 42px;
             border: 1px solid #c9a227;
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #d4af37;
-            font-size: 18px;
+            font-size: 20px;
             box-shadow: 0 0 20px rgba(212, 175, 55, 0.12);
         }
 
-        .logo span {
-            color: #d4af37;
-        }
+        .logo-text { display: flex; flex-direction: column; line-height: 1; }
+        .logo-name { font-size: 27px; font-weight: 700; letter-spacing: 1px; color: #f5f5f5; }
+        .logo-subtitle { font-size: 13px; margin-top: 6px; color: #d4af37; letter-spacing: 0.5px; }
 
-        .nav-status {
-            font-size: 13px;
-            color: #888;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+        .nav-status { font-size: 13px; color: #888; display: flex; align-items: center; gap: 8px; }
 
         .status-dot {
             width: 8px;
@@ -84,10 +67,7 @@
 
         /* ---------------- HERO ---------------- */
 
-        .hero {
-            text-align: center;
-            padding: 75px 20px 45px;
-        }
+        .hero { text-align: center; padding: 75px 20px 45px; }
 
         .hero-badge {
             display: inline-block;
@@ -103,9 +83,9 @@
         }
 
         .hero h1 {
-            font-size: clamp(40px, 6vw, 72px);
-            line-height: 1;
-            letter-spacing: -2px;
+            font-size: clamp(38px, 5vw, 58px);
+            line-height: 1.1;
+            letter-spacing: -1px;
             margin-bottom: 20px;
             font-weight: 700;
         }
@@ -117,68 +97,29 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .hero p {
-            max-width: 650px;
-            margin: auto;
-            color: #8f8f8f;
-            font-size: 16px;
-            line-height: 1.7;
-        }
+        .hero p { max-width: 680px; margin: auto; color: #8f8f8f; font-size: 16px; line-height: 1.7; }
 
         /* ---------------- MAIN ---------------- */
 
-        .container {
-            width: min(1050px, 92%);
-            margin: auto;
-            padding-bottom: 80px;
-        }
+        .container { width: min(1050px, 92%); margin: auto; padding-bottom: 80px; }
 
-        .workspace {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 22px;
-        }
+        .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 
         .card {
-            background: linear-gradient(
-                145deg,
-                rgba(255,255,255,0.055),
-                rgba(255,255,255,0.018)
-            );
+            background: linear-gradient(145deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018));
             border: 1px solid rgba(255,255,255,0.09);
             border-radius: 18px;
             padding: 28px;
             backdrop-filter: blur(15px);
-            box-shadow:
-                0 20px 60px rgba(0,0,0,0.35),
-                inset 0 1px rgba(255,255,255,0.03);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px rgba(255,255,255,0.03);
             transition: 0.3s ease;
         }
 
-        .card:hover {
-            border-color: rgba(212,175,55,0.28);
-            transform: translateY(-2px);
-        }
+        .card:hover { border-color: rgba(212,175,55,0.28); transform: translateY(-2px); }
 
-        .card-number {
-            color: #d4af37;
-            font-size: 12px;
-            letter-spacing: 2px;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-
-        .card h2 {
-            font-size: 21px;
-            margin-bottom: 8px;
-        }
-
-        .card-description {
-            color: #777;
-            font-size: 13px;
-            margin-bottom: 22px;
-            line-height: 1.6;
-        }
+        .card-number { color: #d4af37; font-size: 12px; letter-spacing: 2px; font-weight: 700; margin-bottom: 12px; }
+        .card h2 { font-size: 21px; margin-bottom: 8px; }
+        .card-description { color: #777; font-size: 14px; margin-bottom: 22px; line-height: 1.6; }
 
         /* ---------------- FILE UPLOAD ---------------- */
 
@@ -191,22 +132,10 @@
             transition: 0.3s;
         }
 
-        .upload-area:hover {
-            background: rgba(212,175,55,0.06);
-            border-color: #d4af37;
-        }
+        .upload-area:hover { background: rgba(212,175,55,0.06); border-color: #d4af37; }
+        .upload-icon { font-size: 35px; margin-bottom: 10px; }
 
-        .upload-icon {
-            font-size: 35px;
-            margin-bottom: 10px;
-        }
-
-        input[type="file"] {
-            width: 100%;
-            color: #888;
-            margin-bottom: 15px;
-            font-size: 13px;
-        }
+        input[type="file"] { width: 100%; color: #888; margin-bottom: 15px; font-size: 13px; }
 
         input[type="file"]::file-selector-button {
             background: #151515;
@@ -228,7 +157,10 @@
             border-radius: 9px;
             padding: 12px 20px;
             transition: 0.25s ease;
+            font-family: "Times New Roman", Times, serif;
         }
+
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
         .gold-button {
             width: 100%;
@@ -237,30 +169,28 @@
             box-shadow: 0 8px 25px rgba(212,175,55,0.15);
         }
 
-        .gold-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 30px rgba(212,175,55,0.25);
-        }
-
-        .gold-button:active {
-            transform: scale(0.98);
-        }
+        .gold-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(212,175,55,0.25); }
+        .gold-button:active:not(:disabled) { transform: scale(0.98); }
 
         /* ---------------- STATUS ---------------- */
 
-        #status {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #7ccf83;
-            min-height: 18px;
+        #status { margin-top: 15px; font-size: 13px; color: #7ccf83; min-height: 18px; line-height: 1.5; }
+
+        .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .stats:empty { display: none; }
+
+        .chip {
+            border: 1px solid rgba(212,175,55,0.3);
+            background: rgba(212,175,55,0.06);
+            color: #d4af37;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
         }
 
         /* ---------------- QUESTION ---------------- */
 
-        .question-box {
-            display: flex;
-            gap: 10px;
-        }
+        .question-box { display: flex; gap: 10px; }
 
         input[type="text"] {
             flex: 1;
@@ -273,37 +203,99 @@
             outline: none;
             font-size: 14px;
             transition: 0.25s;
+            font-family: "Times New Roman", Times, serif;
         }
 
-        input[type="text"]:focus {
-            border-color: rgba(212,175,55,0.7);
-            box-shadow: 0 0 0 3px rgba(212,175,55,0.07);
+        input[type="text"]:focus { border-color: rgba(212,175,55,0.7); box-shadow: 0 0 0 3px rgba(212,175,55,0.07); }
+        input[type="text"]:disabled { opacity: 0.45; cursor: not-allowed; }
+        input[type="text"]::placeholder { color: #555; }
+
+        .ask-button { background: #d4af37; color: #080808; min-width: 80px; }
+        .ask-button:hover:not(:disabled) { background: #e4c354; transform: translateY(-1px); }
+
+        .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+        .example {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #9a9a9a;
+            font-size: 12px;
+            font-weight: 400;
+            padding: 6px 12px;
+            border-radius: 999px;
         }
 
-        input[type="text"]::placeholder {
-            color: #555;
+        .example:hover:not(:disabled) { border-color: #d4af37; color: #d4af37; }
+
+        /* ---------------- UPLOAD PROGRESS ---------------- */
+
+        .upload-progress {
+            display: none; /* shown by script.js while a document is uploading / being analyzed */
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 1px solid rgba(212,175,55,0.3);
+            border-radius: 12px;
+            background: rgba(212,175,55,0.05);
         }
 
-        .ask-button {
-            background: #d4af37;
-            color: #080808;
-            min-width: 80px;
+        .progress-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+        .progress-file { font-size: 13px; color: #e8e8e8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .cancel-button {
+            flex-shrink: 0;
+            background: transparent;
+            border: 1px solid rgba(229,115,115,0.6);
+            color: #e57373;
+            padding: 6px 14px;
+            font-size: 12px;
+            border-radius: 8px;
         }
 
-        .ask-button:hover {
-            background: #e4c354;
-            transform: translateY(-1px);
+        .cancel-button:hover:not(:disabled) { background: rgba(229,115,115,0.12); }
+
+        .progress-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #b89220, #f5d76e);
+            transition: width 0.25s ease;
+        }
+
+        .progress-bar.indeterminate { width: 35%; animation: slide 1.2s ease-in-out infinite; }
+
+        @keyframes slide {
+            0%   { margin-left: -35%; }
+            100% { margin-left: 100%; }
+        }
+
+        .progress-label { margin-top: 9px; font-size: 12px; color: #9a9a9a; line-height: 1.5; }
+
+        .lock-note {
+            display: none;
+            margin-top: 14px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #d4af37;
+            padding: 9px 12px;
+            border: 1px dashed rgba(212,175,55,0.35);
+            border-radius: 9px;
         }
 
         /* ---------------- ANSWER ---------------- */
 
         #answer-box {
+            display: none; /* shown by script.js after the first question */
             margin-top: 25px;
-            background: linear-gradient(
-                145deg,
-                rgba(212,175,55,0.07),
-                rgba(255,255,255,0.025)
-            );
+            background: linear-gradient(145deg, rgba(212,175,55,0.07), rgba(255,255,255,0.025));
             border: 1px solid rgba(212,175,55,0.25);
             border-radius: 18px;
             padding: 28px;
@@ -321,11 +313,45 @@
             text-transform: uppercase;
         }
 
-        #answer-text {
-            color: #e8e8e8;
-            font-size: 16px;
-            line-height: 1.8;
+        #answer-text { color: #e8e8e8; font-size: 16px; line-height: 1.8; white-space: pre-wrap; }
+
+        /* Diagrams / images returned with the answer */
+        #gallery { display: grid; gap: 14px; margin-top: 22px; }
+        #gallery:empty { display: none; }
+
+        .figure-card {
+            border: 1px solid rgba(212,175,55,0.25);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.28);
         }
+
+        .figure-card img {
+            display: block;
+            width: 100%;
+            max-height: 440px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        .figure-card figcaption { margin-top: 9px; font-size: 12px; color: #8a8a8a; line-height: 1.6; }
+
+        /* Page / type badges */
+        #sources { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+        #sources:empty { display: none; }
+
+        .source-badge {
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            color: #bbb;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            padding: 3px 11px;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .source-badge.table, .source-badge.image { color: #d4af37; border-color: rgba(212,175,55,0.35); }
 
         .details {
             font-size: 12px;
@@ -335,11 +361,15 @@
             border-top: 1px solid rgba(255,255,255,0.07);
         }
 
+        .details:empty { display: none; }
+
+        .faith-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; margin-left: 6px; }
+        .faith-pill.ok { color: #7ccf83; border: 1px solid rgba(124,207,131,0.4); }
+        .faith-pill.warn { color: #e5a663; border: 1px solid rgba(229,166,99,0.4); }
+
         /* ---------------- EXTRA DETAILS ---------------- */
 
-        #extra-details {
-            margin-top: 25px;
-        }
+        #extra-details { margin-top: 25px; }
 
         details {
             margin-top: 10px;
@@ -350,23 +380,9 @@
             transition: 0.2s;
         }
 
-        details:hover {
-            border-color: rgba(212,175,55,0.25);
-        }
-
-        summary {
-            cursor: pointer;
-            font-size: 13px;
-            color: #c7c7c7;
-            font-weight: 600;
-        }
-
-        details p {
-            color: #888;
-            font-size: 13px;
-            line-height: 1.7;
-            margin-top: 12px;
-        }
+        details:hover { border-color: rgba(212,175,55,0.25); }
+        summary { cursor: pointer; font-size: 13px; color: #c7c7c7; font-weight: 600; }
+        details p { color: #888; font-size: 13px; line-height: 1.7; margin-top: 12px; white-space: pre-wrap; }
 
         .chunk {
             margin: 10px 0;
@@ -377,64 +393,32 @@
             font-size: 12px;
             line-height: 1.6;
             border-radius: 0 7px 7px 0;
+            white-space: pre-wrap;
+            overflow-x: auto;
         }
 
         /* ---------------- FOOTER ---------------- */
 
-        footer {
-            text-align: center;
-            border-top: 1px solid rgba(255,255,255,0.07);
-            padding: 25px;
-            color: #555;
-            font-size: 12px;
-        }
-
-        footer span {
-            color: #d4af37;
-        }
+        footer { text-align: center; border-top: 1px solid rgba(255,255,255,0.07); padding: 25px; color: #555; font-size: 12px; }
+        footer span { color: #d4af37; }
 
         /* ---------------- RESPONSIVE ---------------- */
 
         @media (max-width: 800px) {
-
-            .navbar {
-                padding: 0 5%;
-            }
-
-            .nav-status {
-                display: none;
-            }
-
-            .hero {
-                padding-top: 55px;
-            }
-
-            .workspace {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                letter-spacing: -1px;
-            }
+            .navbar { padding: 0 5%; }
+            .nav-status { display: none; }
+            .hero { padding-top: 55px; }
+            .workspace { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 500px) {
-
-            .card {
-                padding: 20px;
-            }
-
-            .question-box {
-                flex-direction: column;
-            }
-
-            .ask-button {
-                width: 100%;
-            }
-
-            .hero h1 {
-                font-size: 42px;
-            }
+            .card { padding: 20px; }
+            .question-box { flex-direction: column; }
+            .ask-button { width: 100%; }
+            .hero h1 { font-size: 40px; }
+            .logo-name { font-size: 23px; }
+            .logo-subtitle { font-size: 11px; }
+            .logo-icon { width: 36px; height: 36px; }
         }
     </style>
 </head>
@@ -443,37 +427,32 @@
 
     <!-- NAVBAR -->
     <nav class="navbar">
-
         <div class="logo">
             <div class="logo-icon">✦</div>
-            MY<span>RAG</span>
+            <div class="logo-text">
+                <div class="logo-name">DocMind</div>
+                <div class="logo-subtitle">AI Document Assistant</div>
+            </div>
         </div>
 
         <div class="nav-status">
             <div class="status-dot"></div>
             AI SYSTEM ONLINE
         </div>
-
     </nav>
 
 
     <!-- HERO -->
     <section class="hero">
+        <div class="hero-badge">DOCMIND · MULTIMODAL</div>
 
-        <div class="hero-badge">
-            Intelligent Document Intelligence
-        </div>
-
-        <h1>
-            Ask Your <span>Documents.</span>
-        </h1>
+        <h1>Ask Your <span>Documents.</span></h1>
 
         <p>
-            Upload your PDF and interact with its knowledge using
-            retrieval-augmented generation, semantic search and
-            intelligent AI reasoning.
+            Upload a PDF and get grounded answers from its text, tables,
+            diagrams and images, using hybrid semantic and keyword search,
+            intelligent reranking, and page-level references.
         </p>
-
     </section>
 
 
@@ -484,76 +463,80 @@
 
             <!-- UPLOAD CARD -->
             <section class="card">
-
-                <div class="card-number">
-                    STEP 01
-                </div>
+                <div class="card-number">STEP 01</div>
 
                 <h2>Upload Document</h2>
 
                 <p class="card-description">
-                    Upload a PDF document and let the AI analyze
-                    and index its contents.
+                    Upload a PDF. The AI indexes its text, extracts tables,
+                    and describes every image and diagram it finds.
                 </p>
 
                 <div class="upload-area">
+                    <div class="upload-icon">📄</div>
 
-                    <div class="upload-icon">
-                        📄
-                    </div>
+                    <input type="file" id="pdf-file" accept="application/pdf">
 
-                    <input
-                        type="file"
-                        id="pdf-file"
-                        accept="application/pdf"
-                    >
-
-                    <button
-                        class="gold-button"
-                        onclick="uploadFile()"
-                    >
-                        Upload & Analyze
+                    <button id="upload-btn" class="gold-button" onclick="uploadFile()">
+                        Upload &amp; Analyze
                     </button>
+                </div>
 
+                <!-- Upload / analysis progress with cancel -->
+                <div class="upload-progress" id="upload-progress">
+                    <div class="progress-top">
+                        <span class="progress-file" id="progress-file"></span>
+                        <button type="button" class="cancel-button" id="cancel-btn" onclick="cancelUpload()">
+                            ✕ Cancel
+                        </button>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-label" id="progress-label"></div>
                 </div>
 
                 <p id="status"></p>
 
+                <div class="stats" id="stats"></div>
             </section>
 
 
             <!-- QUESTION CARD -->
             <section class="card">
-
-                <div class="card-number">
-                    STEP 02
-                </div>
+                <div class="card-number">STEP 02</div>
 
                 <h2>Ask Your Document</h2>
 
                 <p class="card-description">
-                    Ask questions about your uploaded document.
-                    The AI will retrieve relevant information before
-                    generating an answer.
+                    Ask about the text, a table, or a diagram. Mention a page
+                    or a figure name if you like, or just describe what you want to see.
                 </p>
 
                 <div class="question-box">
-
                     <input
                         type="text"
                         id="question"
-                        placeholder="What would you like to know?"
+                        placeholder="Upload a document first..."
+                        disabled
                     >
 
-                    <button
-                        class="ask-button"
-                        onclick="askQuestion()"
-                    >
+                    <button id="ask-btn" class="ask-button" onclick="askQuestion()" disabled>
                         Ask
                     </button>
-
                 </div>
 
+                <div class="lock-note" id="lock-note">
+                    🔒 Messaging is paused while your document is being uploaded and analyzed.
+                    Wait until it finishes, or press Cancel to stop.
+                </div>
+
+                <div class="examples" id="examples">
+                    <button type="button" class="example" data-q="Explain the diagram on page 2">Explain the diagram on page 2</button>
+                    <button type="button" class="example" data-q="Summarize Table 1">Summarize Table 1</button>
+                    <button type="button" class="example" data-q="Show me Figure 1 and explain it">Show me Figure 1</button>
+                    <button type="button" class="example" data-q="Show me the diagram with the main workflow">Describe a diagram</button>
+                </div>
             </section>
 
         </div>
@@ -562,54 +545,40 @@
         <!-- ANSWER -->
         <div id="answer-box">
 
-            <div class="answer-header">
-                ✦ AI Response
-            </div>
+            <div class="answer-header">✦ AI Response</div>
 
             <p id="answer-text"></p>
 
-            <div
-                class="details"
-                id="details-text"
-            ></div>
+            <!-- Diagrams / images used for this answer -->
+            <div id="gallery"></div>
+
+            <!-- Page references -->
+            <div id="sources"></div>
+
+            <div class="details" id="details-text"></div>
 
 
             <!-- TECHNICAL DETAILS -->
-            <div
-                id="extra-details"
-                style="display: none;"
-            >
+            <div id="extra-details" style="display: none;">
 
                 <details>
-
-                    <summary>
-                        🔄 Resolved Question
-                    </summary>
-
+                    <summary>🔄 Resolved Question</summary>
                     <p id="resolved-query-text"></p>
-
                 </details>
 
-
                 <details>
-
-                    <summary>
-                        🧠 Hypothetical Search Answer — HyDE
-                    </summary>
-
+                    <summary>🧠 Hypothetical Search Answer — HyDE</summary>
                     <p id="hyde-text"></p>
-
                 </details>
 
+                <details>
+                    <summary>✅ Faithfulness Check</summary>
+                    <p id="faithfulness-text"></p>
+                </details>
 
                 <details>
-
-                    <summary>
-                        📄 Retrieved Context
-                    </summary>
-
+                    <summary>📄 Retrieved Context</summary>
                     <div id="chunks-list"></div>
-
                 </details>
 
             </div>
@@ -621,15 +590,10 @@
 
     <!-- FOOTER -->
     <footer>
-
-        Powered by
-        <span>RAG Intelligence</span>
-        · Local AI Document Assistant
-
+        Powered by <span>DocMind AI</span> · Local Multimodal Document Assistant
     </footer>
 
 
-    <!-- YOUR FLASK JAVASCRIPT -->
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>

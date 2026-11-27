@@ -1,8 +1,13 @@
-flask
-gunicorn
+Flask
 chromadb
 ollama
 sentence-transformers
-pypdf
+PyMuPDF
+pdfplumber
+Pillow
 rank-bm25
 nltk
+joblib
+numpy
+scipy
+scikit-learn
