@@ -18,9 +18,9 @@ function renderStats(counts) {
     const stats = document.getElementById("stats");
     stats.innerHTML = "";
     if (!counts) return;
-    stats.appendChild(makeChip(`${counts.text} text chunks`));
-    stats.appendChild(makeChip(`${counts.table} table chunks`));
-    stats.appendChild(makeChip(`${counts.image} images / diagrams`));
+    stats.appendChild(makeChip(`${counts.text || 0} text chunks`));
+    stats.appendChild(makeChip(`${counts.table || 0} table chunks`));
+    stats.appendChild(makeChip(`${counts.image || 0} images / diagrams`));
 }
 
 /* ---------- upload with progress + cancel ---------- */
@@ -77,13 +77,14 @@ function startPolling(upload) {
         try {
             const response = await fetch("/progress");
             const p = await response.json();
-            if (!p.active || upload.cancelled) {
+            if (!p || !p.active || upload.cancelled) {
                 return;
             }
+            const stage = p.stage || "Analyzing...";
             if (p.total > 0) {
-                setProgress((p.current / p.total) * 100, `Step 2 of 2 — ${p.stage}`, false);
+                setProgress((p.current / p.total) * 100, `Step 2 of 2 — ${stage}`, false);
             } else {
-                setProgress(0, `Step 2 of 2 — ${p.stage}`, true);
+                setProgress(0, `Step 2 of 2 — ${stage}`, true);
             }
         } catch (error) {
             /* a missed poll is harmless */
@@ -150,7 +151,7 @@ function uploadFile() {
     xhr.onload = function () {
         let data = {};
         try {
-            data = JSON.parse(xhr.responseText);
+            data = JSON.parse(xhr.responseText) || {};
         } catch (error) {
             /* non-JSON error page */
         }
@@ -167,7 +168,7 @@ function uploadFile() {
             return;
         }
 
-        setStatus(`✅ ${data.message}`, "ok");
+        setStatus(`✅ ${data.message || "Document analyzed."}`, "ok");
         renderStats(data.counts);
 
         $("question").disabled = false;
@@ -219,7 +220,16 @@ function renderImages(images) {
     const gallery = document.getElementById("gallery");
     gallery.innerHTML = "";
 
+    if (!Array.isArray(images)) {
+        return;
+    }
+
     images.forEach(function (img) {
+        // Skip malformed entries instead of rendering broken images
+        if (!img || !img.url) {
+            return;
+        }
+
         const figure = document.createElement("figure");
         figure.className = "figure-card";
 
@@ -230,12 +240,13 @@ function renderImages(images) {
 
         const el = document.createElement("img");
         el.src = img.url;
-        el.alt = `Diagram or image from page ${img.page}`;
+        el.alt = img.page != null ? `Diagram or image from page ${img.page}` : "Diagram or image from the document";
         link.appendChild(el);
 
         const caption = document.createElement("figcaption");
-        const text = (img.caption || "").trim();
-        caption.innerText = `Page ${img.page} — ` + (text.length > 220 ? text.slice(0, 220) + "…" : text);
+        const text = (typeof img.caption === "string" ? img.caption : "").trim();
+        const pageLabel = img.page != null ? `Page ${img.page}` : "Page ?";
+        caption.innerText = `${pageLabel} — ` + (text.length > 220 ? text.slice(0, 220) + "…" : text);
 
         figure.appendChild(link);
         figure.appendChild(caption);
@@ -247,13 +258,30 @@ function renderSources(sources) {
     const box = document.getElementById("sources");
     box.innerHTML = "";
 
+    if (!Array.isArray(sources)) {
+        return;
+    }
+
     sources.forEach(function (source) {
+        if (!source) {
+            return;
+        }
+        const type = typeof source.type === "string" ? source.type : "";
         const badge = document.createElement("span");
-        badge.className = `source-badge ${source.type}`;
-        badge.innerText = `Page ${source.page} · ${source.type}`;
+        badge.className = type ? `source-badge ${type}` : "source-badge";
+        const pageLabel = source.page != null ? `Page ${source.page}` : "Page ?";
+        badge.innerText = type ? `${pageLabel} · ${type}` : pageLabel;
         box.appendChild(badge);
     });
 }
+
+/* HyDE (Hypothetical Document Embeddings) is used by the backend only as an internal
+   retrieval aid. The text it generates is NOT evidence from the PDF, so it is never
+   read from the response or shown to the user. This static note replaces it. */
+const HYDE_NOTE =
+    "HyDE is an internal retrieval technique that helps the system find relevant passages. " +
+    "Anything it generates is only used for searching, is not shown here, and does not " +
+    "represent information extracted from your PDF.";
 
 function renderDetails(data) {
     const detailsText = document.getElementById("details-text");
@@ -265,16 +293,24 @@ function renderDetails(data) {
 
     detailsText.innerHTML = "";
 
-    if (!data.used_retrieval) {
+    if (data.used_retrieval === false) {
         detailsText.innerText = "No document retrieval was needed for this message.";
         extraDetails.style.display = "none";
         return;
     }
 
-    // Faithfulness summary line with a coloured pill
-    const faithfulness = (data.faithfulness || "").trim();
-    const verdict = faithfulness.toUpperCase().startsWith("YES") ? "ok"
-                  : faithfulness.toUpperCase().startsWith("NO") ? "warn" : null;
+    if (!data.used_retrieval) {
+        // Field missing or null: nothing reliable to report about retrieval
+        extraDetails.style.display = "none";
+        return;
+    }
+
+    // Faithfulness summary line with a coloured pill.
+    // Only an explicit YES counts as supported; anything else is never shown as a success.
+    const faithfulness = typeof data.faithfulness === "string" ? data.faithfulness.trim() : "";
+    const upper = faithfulness.toUpperCase();
+    const verdict = /^YES\b/.test(upper) ? "ok"
+                  : /^NO\b/.test(upper) ? "warn" : null;
 
     const label = document.createElement("span");
     label.innerText = "Faithfulness check:";
@@ -282,20 +318,35 @@ function renderDetails(data) {
 
     const pill = document.createElement("span");
     pill.className = "faith-pill " + (verdict || "");
-    pill.innerText = verdict === "ok" ? "Supported by the document"
-                   : verdict === "warn" ? "Possibly unsupported"
-                   : (faithfulness === "skipped" ? "skipped" : faithfulness.slice(0, 40));
+    if (verdict === "ok") {
+        pill.innerText = "Supported by the document";
+    } else if (verdict === "warn") {
+        pill.innerText = "Possibly unsupported";
+    } else if (faithfulness.toLowerCase() === "skipped") {
+        pill.innerText = "Not checked";
+    } else if (faithfulness === "") {
+        pill.innerText = "No verdict available";
+    } else {
+        pill.innerText = "Unclear: " + faithfulness.slice(0, 40);
+    }
     detailsText.appendChild(pill);
 
-    resolvedQueryText.innerText = data.resolved_query || "";
-    hydeText.innerText = data.hypothetical_answer || "HyDE is turned off.";
-    faithfulnessText.innerText = faithfulness;
+    if (resolvedQueryText) {
+        resolvedQueryText.innerText = typeof data.resolved_query === "string" ? data.resolved_query : "";
+    }
+    if (hydeText) {
+        hydeText.innerText = HYDE_NOTE;
+    }
+    if (faithfulnessText) {
+        faithfulnessText.innerText = faithfulness || "No verdict available";
+    }
 
     chunksList.innerHTML = "";
-    (data.top_chunks || []).forEach(function (chunk, index) {
+    const chunks = Array.isArray(data.top_chunks) ? data.top_chunks : [];
+    chunks.forEach(function (chunk, index) {
         const chunkDiv = document.createElement("div");
         chunkDiv.className = "chunk";
-        chunkDiv.innerText = `Chunk ${index + 1}: ${chunk}`;
+        chunkDiv.innerText = `Chunk ${index + 1}: ${chunk == null ? "" : String(chunk)}`;
         chunksList.appendChild(chunkDiv);
     });
 
@@ -336,12 +387,20 @@ async function askQuestion() {
             body: JSON.stringify({ question: question })
         });
 
-        const data = await response.json();
+        const data = (await response.json()) || {};
 
-        answerText.innerText = data.answer || "No answer was returned.";
+        // The displayed answer always comes from the backend's `answer` field.
+        const answer = typeof data.answer === "string" ? data.answer.trim() : "";
+        if (answer) {
+            answerText.innerText = data.answer;
+        } else if (!response.ok) {
+            answerText.innerText = "Something went wrong while getting the answer.";
+        } else {
+            answerText.innerText = "No answer was returned.";
+        }
 
-        renderImages(data.images || []);
-        renderSources(data.sources || []);
+        renderImages(data.images);
+        renderSources(data.sources);
         renderDetails(data);
 
     } catch (error) {
